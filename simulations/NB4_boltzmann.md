@@ -57,7 +57,12 @@ class ParticleClass:
     @property
     def kin_energy(self):
         return 1/2 * self.m * np.dot(self.v, self.v)
-    
+    @property
+    def E_ky(self):
+        return 1/2 * self.m * np.dot(self.v[1], self.v[1])
+    @property
+    def E_kx(self):
+        return 1/2 * self.m * np.dot(self.v[0], self.v[0])
 def collide_detection(p1: ParticleClass, p2: ParticleClass) -> bool:
     """ Geeft TRUE als de deeltjes overlappen """
     return np.linalg.norm(p1.r - p2.r) < (p1.R + p2.R)
@@ -198,11 +203,50 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
+N=1000
+particles = []
+E_tx = []
+E_ty = []
+def calculate_num_steps():
+    N_STEP = int(2*(BOX_SIZE_0/V_0))
+    return N_STEP
 
-#def calculate_num_steps():
-#    return ...
+create_uniform_particles(particles)
+for i in range(calculate_num_steps()):
+    take_time_step(particles)
+    E_tx.append(sum(p.E_kx for p in particles))
+    E_ty.append(sum(p.E_ky for p in particles))
 
-### YOUR CODE HERE ###
+
+plt.figure()
+plt.xlabel('x')
+plt.ylabel('y')
+plt.gca().set_aspect('equal')
+plt.xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+plt.ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+
+for p in particles:
+    plt.plot(p.r[0], p.r[1], 'k.', ms=25)
+    plt.arrow(p.r[0], p.r[1], p.v[0], p.v[1], 
+              head_width=0.05, head_length=0.1, color='red')
+plt.show()
+```
+
+```python
+plt.figure()
+
+plt.plot(np.arange(calculate_num_steps()) * DT, E_tx)
+plt.ylim(0, 1.2 * max(E_tx))
+plt.xlabel('tijd')
+plt.ylabel('totale kinetische energie x')
+plt.show()
+
+plt.figure()
+plt.plot(np.arange(calculate_num_steps()) * DT, E_ty)
+plt.ylim(0, 1.2 * max(E_ty))
+plt.xlabel('tijd')
+plt.ylabel('totale kinetische energie y')
+plt.show()
 ```
 
 <!-- #region tags=[] -->
@@ -219,7 +263,7 @@ Om de snelheidsverdeling van de deeltjes te bepalen kan je gebruik maken van de 
 
 ```python
 particles = []
-
+num_steps = calculate_num_steps()
 create_uniform_particles(particles)
 for i in range(num_steps):
     take_time_step(particles)
