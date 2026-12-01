@@ -203,12 +203,12 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
-N=1000
+N=70
 particles = []
 E_tx = []
 E_ty = []
 def calculate_num_steps():
-    N_STEP = int(2*(BOX_SIZE_0/V_0))
+    N_STEP = int(2*(BOX_SIZE_0/V_0)/DT)
     return N_STEP
 
 create_uniform_particles(particles)
@@ -415,14 +415,11 @@ Maak een fit van het histogram dat je hierboven hebt gemaakt en haal hieruit de 
 
 ```python tags=["NB4_maxwell2d"]
 # Jouw antwoord
-
 particles = []
-num_bins = 20
+num_bins = 50
 tot_counts = np.zeros(num_bins, dtype=float)
+N=1000
 
-plt.figure()
-plt.xlabel('Speed')
-plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
@@ -434,9 +431,26 @@ for i in range(5000):
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
+k = 1.380649e-23
+m = 1.0
+bin_centers = 0.5 * (bins[:-1] + bins[1:])
 
-def maxwell2d(v,a):
-### YOUR CODE HERE ###
+v_est = np.average(bin_centers, weights=norm_counts)
+T_guess = (m * v_est**2) / (2 * k)
+
+def maxwell2d(v,T):
+    return ((m*v)/(k*T)) *np.exp(-(m*v**2)/(2*(k*T)))
+val, cov = curve_fit(maxwell2d, bin_centers, norm_counts, p0=T_guess)
+print(val)
+
+v_smooth = np.linspace(0, bins[-1], 100)
+
+plt.figure()
+plt.xlabel('Speed')
+plt.ylabel('Count')
+plt.plot(v_smooth, maxwell2d(v_smooth, val[0]), 'r-', linewidth=2)
+plt.stairs(norm_counts, bins, fill=True)
+plt.show()
 ```
 
 ```{exercise}
