@@ -57,7 +57,12 @@ class ParticleClass:
     @property
     def kin_energy(self):
         return 1/2 * self.m * np.dot(self.v, self.v)
-    
+    @property
+    def E_ky(self):
+        return 1/2 * self.m * np.dot(self.v[1], self.v[1])
+    @property
+    def E_kx(self):
+        return 1/2 * self.m * np.dot(self.v[0], self.v[0])
 def collide_detection(p1: ParticleClass, p2: ParticleClass) -> bool:
     """ Geeft TRUE als de deeltjes overlappen """
     return np.linalg.norm(p1.r - p2.r) < (p1.R + p2.R)
@@ -161,11 +166,33 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 
 ```python tags=["NB4_uniform_particles"]
 # jouw antwoord
-
+particles = []
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+        vx = 0
+        vy = V_0
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS,2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+
+
+create_uniform_particles(particles)
+for i in range(N):
+    take_time_step(particles)
+
+plt.figure()
+plt.xlabel('x')
+plt.ylabel('y')
+plt.gca().set_aspect('equal')
+plt.xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+plt.ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+
+for p in particles:
+    plt.plot(p.r[0], p.r[1], 'k.', ms=25)
+    plt.arrow(p.r[0], p.r[1], p.v[0], p.v[1], 
+              head_width=0.05, head_length=0.1, color='red')
+plt.show()
 ```
 
 
@@ -176,11 +203,50 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
+N=70
+particles = []
+E_tx = []
+E_ty = []
+def calculate_num_steps():
+    N_STEP = int(2*(BOX_SIZE_0/V_0)/DT)
+    return N_STEP
 
-#def calculate_num_steps():
-#    return ...
+create_uniform_particles(particles)
+for i in range(calculate_num_steps()):
+    take_time_step(particles)
+    E_tx.append(sum(p.E_kx for p in particles))
+    E_ty.append(sum(p.E_ky for p in particles))
 
-### YOUR CODE HERE ###
+
+plt.figure()
+plt.xlabel('x')
+plt.ylabel('y')
+plt.gca().set_aspect('equal')
+plt.xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+plt.ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+
+for p in particles:
+    plt.plot(p.r[0], p.r[1], 'k.', ms=25)
+    plt.arrow(p.r[0], p.r[1], p.v[0], p.v[1], 
+              head_width=0.05, head_length=0.1, color='red')
+plt.show()
+```
+
+```python
+plt.figure()
+
+plt.plot(np.arange(calculate_num_steps()) * DT, E_tx)
+plt.ylim(0, 1.2 * max(E_tx))
+plt.xlabel('tijd')
+plt.ylabel('totale kinetische energie x')
+plt.show()
+
+plt.figure()
+plt.plot(np.arange(calculate_num_steps()) * DT, E_ty)
+plt.ylim(0, 1.2 * max(E_ty))
+plt.xlabel('tijd')
+plt.ylabel('totale kinetische energie y')
+plt.show()
 ```
 
 <!-- #region tags=[] -->
@@ -197,7 +263,7 @@ Om de snelheidsverdeling van de deeltjes te bepalen kan je gebruik maken van de 
 
 ```python
 particles = []
-
+num_steps = calculate_num_steps()
 create_uniform_particles(particles)
 for i in range(num_steps):
     take_time_step(particles)
@@ -349,14 +415,11 @@ Maak een fit van het histogram dat je hierboven hebt gemaakt en haal hieruit de 
 
 ```python tags=["NB4_maxwell2d"]
 # Jouw antwoord
-
 particles = []
-num_bins = 20
+num_bins = 50
 tot_counts = np.zeros(num_bins, dtype=float)
+N=1000
 
-plt.figure()
-plt.xlabel('Speed')
-plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
@@ -368,9 +431,26 @@ for i in range(5000):
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
+k = 1.380649e-23
+m = 1.0
+bin_centers = 0.5 * (bins[:-1] + bins[1:])
 
-def maxwell2d(v,a):
-### YOUR CODE HERE ###
+v_est = np.average(bin_centers, weights=norm_counts)
+T_guess = (m * v_est**2) / (2 * k)
+
+def maxwell2d(v,T):
+    return ((m*v)/(k*T)) *np.exp(-(m*v**2)/(2*(k*T)))
+val, cov = curve_fit(maxwell2d, bin_centers, norm_counts, p0=T_guess)
+print(val)
+
+v_smooth = np.linspace(0, bins[-1], 100)
+
+plt.figure()
+plt.xlabel('Speed')
+plt.ylabel('Count')
+plt.plot(v_smooth, maxwell2d(v_smooth, val[0]), 'r-', linewidth=2)
+plt.stairs(norm_counts, bins, fill=True)
+plt.show()
 ```
 
 ```{exercise}
