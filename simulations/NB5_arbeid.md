@@ -38,8 +38,10 @@ We beginnen weer met de noodzakelijke pakketten en de constanten. Daar voegen we
 % Neem de constanten die je in het vorige werkblad hebt gekozen hieronder over. Let op dat de snelheid van de zuiger tien maal zo laag is als de startsnelheid van de deeltjes.
 %  ```
 
+
+Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
+
 ```python
-# ruimte voor uitwerking
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -55,8 +57,6 @@ V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger
 # (negatief betekent zowel links als rechts naar binnen gericht)
 
 ```
-
-Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
 
 ```python
 class ParticleClass:
@@ -162,9 +162,17 @@ def create_particles(particles):
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
     
 def temperature(particles) -> float:
-    # De oplossing van je vorige werkblad
-    ### YOUR CODE HERE ###
-    return 0.0
+    temp = 0.0 
+    m = 1.0
+    f=2
+    k = 1.380649 * 10**(-23)
+    vtotaal = []
+    for p in particles:
+        vtotaal.append( (p.v[0]**2)+(p.v[1]**2))
+    v = np.mean(vtotaal)
+    temp =(m*(v))/(f*k)
+    return temp
+    
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
@@ -270,6 +278,7 @@ v_piston = V_PISTON_0
 create_particles(particles)     # resetten deeltjes     
 
 def update(frame):
+    ax.set_xlim(-box_length/2,box_length/2)
     take_time_step(particles)
     dot.set_data([p.r[0] for p in particles], [p.r[1] for p in particles])
     volumes[frame] = box_length * box_height
@@ -310,10 +319,14 @@ def left_right_collision(particle: ParticleClass):
     global box_length, v_piston, impulse_outward
     if particle.r[0] > box_length/2 - particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
-        ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] = (-1*particle.v[0])-2*v_piston
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
-        ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] = (-1*particle.v[0])+2*v_piston
 ```
 
 Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die je zojuist hebt opgesteld ook klopt:
@@ -338,12 +351,12 @@ v_piston = V_PISTON_0
 create_particles(particles)     # resetten deeltjes 
 for i in range(num_steps):
     take_time_step(particles)
-    volumes[i] = box_length * box_height
+    volumes[i] = box_length * box_height-50
     temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Volume')
-plt.ylabel('Temperature')
+plt.xlabel('|$\\Delta$ Volume| ($m^2$)')
+plt.ylabel(' $\\Delta$ Temperature (K)')
 
 temperatures = np.asarray(temperatures)
 
@@ -379,7 +392,7 @@ create_particles(particles)     # resetten deeltjes
 for i in range(num_steps):
     take_time_step(particles)
     # RUIMTE VOOR UITWERKING
-    ### YOUR CODE HERE ###
+    
 
 # PLOT GRAFIEK
 ```
