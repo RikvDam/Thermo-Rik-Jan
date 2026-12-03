@@ -43,6 +43,11 @@ Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun ond
 
 ```python
 
+
+```
+
+```python
+
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
@@ -55,7 +60,6 @@ RADIUS = 0.3                 # Straal van moleculen in nm
 DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
 V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
 # (negatief betekent zowel links als rechts naar binnen gericht)
-
 ```
 
 ```python
@@ -321,12 +325,12 @@ def left_right_collision(particle: ParticleClass):
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
         particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
         impulse_outward += abs(particle.momentum[0]) * 2
-        particle.v[0] = (-1*particle.v[0])-2*v_piston
+        particle.v[0] = (-1*particle.v[0])+2*v_piston
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
         particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
         impulse_outward += abs(particle.momentum[0]) * 2
-        particle.v[0] = (-1*particle.v[0])+2*v_piston
+        particle.v[0] = (-1*particle.v[0])-2*v_piston
 ```
 
 Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die je zojuist hebt opgesteld ook klopt:
@@ -351,7 +355,7 @@ v_piston = V_PISTON_0
 create_particles(particles)     # resetten deeltjes 
 for i in range(num_steps):
     take_time_step(particles)
-    volumes[i] = box_length * box_height-50
+    volumes[i] = box_length * box_height
     temperatures[i] = temperature(particles)
 
 plt.figure()
@@ -362,7 +366,7 @@ temperatures = np.asarray(temperatures)
 
 ### YOUR CODE HERE ###
 
-plt.plot(volumes, temperatures, '-r')
+plt.plot(-volumes, temperatures, '-r')
 
 plt.show()
 ```
@@ -391,10 +395,14 @@ create_particles(particles)     # resetten deeltjes
 
 for i in range(num_steps):
     take_time_step(particles)
-    # RUIMTE VOOR UITWERKING
-    
+    volumes[i] = box_length * box_height-50
+    pressures[i] = pressure
 
+    
 # PLOT GRAFIEK
+plt.figure()
+plt.plot(volumes,pressures,"r-",label="druk")
+plt.show
 ```
 
 Als je simulatie klopt heeft deze grafiek de vorm van een machtsfunctie met een negatieve exponent. 
@@ -409,7 +417,8 @@ _hint: dit is een experiment waarbij de wanden bewegen en de arbeid dus verander
 ```{solution} ex-arbeid-05
 Jouw antwoord hier...
 
-### YOUR CODE HERE ###
+Als van van lucht uitgaan en het systeem inderdaad adiabatisch is komen we op de factor n omdat p*V**n=constant ==> p=constante*V**-n en n is cp/cv=1,004/0.717=1.40.
+Dus in dit geval is -n -1.40
 
 ```
 

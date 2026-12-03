@@ -55,8 +55,12 @@ class ParticleClass:
         return self.m * self.v
     
     @property
-    def kin_energy(self):
-        return 1/2 * self.m * np.dot(self.v, self.v)
+    def kin_energy_x(self):
+        return 1/2 * self.m * np.dot(self.v[0], self.v[0])
+
+    @property
+    def kin_energy_y(self):
+        return 1/2 * self.m * np.dot(self.v[1], self.v[1])
     
 def collide_detection(p1: ParticleClass, p2: ParticleClass) -> bool:
     """ Geeft TRUE als de deeltjes overlappen """
@@ -165,7 +169,27 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    
+    for i in range(N):
+        vx = 0
+        vy = V_0 
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
+particles = []
+create_uniform_particles(particles)
+
+plt.figure()
+plt.xlabel('x')
+plt.ylabel('y')
+plt.gca().set_aspect('equal')
+plt.xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+plt.ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+
+for p in particles:
+    plt.plot(p.r[0], p.r[1], 'k.', ms=25)
+    plt.arrow(p.r[0], p.r[1], p.v[0], p.v[1], 
+              head_width=0.05, head_length=0.1, color='red')
+plt.show()
 ```
 
 
@@ -175,12 +199,33 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```
 
 ```python tags=["NB4_numsteps"]
-# Jouw antwoord
+kin_energy_x = []
+kin_energy_y = []
+particles = []
+N=100
+create_uniform_particles(particles)
+def calculate_steps():
+    Steps = int ((BOX_SIZE_0/V_0)*2/DT)
+    return Steps
+Steps = calculate_steps()
+for i in range(calculate_steps()):
+    take_time_step(particles)
+    tot_energie_x = 0
+    tot_energie_y = 0
+    kin_energy_x.append(sum(p.kin_energy_x for p in particles))
+    kin_energy_y.append(sum(p.kin_energy_y for p in particles))
 
-#def calculate_num_steps():
-#    return ...
+        
 
-### YOUR CODE HERE ###
+
+plt.figure()
+plt.xlabel('x')
+plt.ylabel('y')
+plt.plot(np.arange(Steps)*DT, kin_energy_x, 'k-', ms=1, label= "kin. energy x")
+plt.plot(np.arange(Steps)*DT, kin_energy_y, 'b-', ms=1, label = "kin.energy y")
+plt.legend
+plt.show()
+
 ```
 
 <!-- #region tags=[] -->
@@ -199,7 +244,7 @@ Om de snelheidsverdeling van de deeltjes te bepalen kan je gebruik maken van de 
 particles = []
 
 create_uniform_particles(particles)
-for i in range(num_steps):
+for i in range(Steps):
     take_time_step(particles)
 
 speeds = [np.linalg.norm(p.v) for p in particles]
@@ -360,17 +405,33 @@ plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
-for i in range(5000):
+for i in range(100):
     take_time_step(particles)
-    if i % 250 == 0:
+    if i % 2 == 0:                        # 250-->25
         speeds = [np.linalg.norm(p.v) for p in particles]
         partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
         tot_counts += partial_counts
 
-norm_counts = tot_counts / 20
+norm_counts = (tot_counts / 20)
+print(norm_counts)
+print(bins)
+k = 1.380649e-23
+m = 1
 
-def maxwell2d(v,a):
-### YOUR CODE HERE ###
+np.delete(bins[0],0)
+
+bins_center = 0.5 *(bins[:-1] + bins[1:])
+print(bins_center)
+def maxwell2d(v,T):
+    return ((m*v)/(k*T)) *np.exp(-(m*v**2)/(2*k*T))
+
+val, cov = curve_fit(maxwell2d,norm_counts ,bins_center,p0=1)
+print(val)
+'''
+plt.figure()
+plt.plt(norm_counts,maxwell(v,val),"k.",label = "curve-fit")
+plt.show
+'''
 ```
 
 ```{exercise}

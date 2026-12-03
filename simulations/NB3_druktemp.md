@@ -223,7 +223,7 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
     temp = 0.0 
-    m = 1.0
+    m = 2.42*10**-26
     f=2
     k = 1.380649 * 10**(-23)
     vtotaal = []
@@ -549,20 +549,6 @@ Je ziet dat de druk een statistisch bepaalde grootheid is die met de tijd variee
 - Verhoog het aantal deeltjes met een factor twee en herhaal je berekening.
 - Schat hieruit de statistische variatie in de druk bij een volume met $10^{23}$ deeltjes.
 
-
-```python
-
-```
-
-```python
-### YOUR CODE HERE ###
-```
-
-```python
-
-
-
-```
 
 ```python
 
