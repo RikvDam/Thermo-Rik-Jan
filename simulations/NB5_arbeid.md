@@ -301,7 +301,7 @@ Van deze simulatie kunnen we nu ook plotten hoe de temperatuur afhangt van het v
 plt.figure()
 plt.xlabel('Volume')
 plt.ylabel('Temperature')
-
+plt.gca().invert_xaxis()
 plt.plot(volumes, temperatures, '-r')
 plt.show()
 ```
@@ -365,8 +365,8 @@ plt.ylabel(' $\\Delta$ Temperature (K)')
 temperatures = np.asarray(temperatures)
 
 ### YOUR CODE HERE ###
-
-plt.plot(-volumes, temperatures, '-r')
+plt.gca().invert_xaxis()
+plt.plot(volumes, temperatures, '-r')
 
 plt.show()
 ```
@@ -415,7 +415,6 @@ _hint: dit is een experiment waarbij de wanden bewegen en de arbeid dus verander
 ```
 
 ```{solution} ex-arbeid-05
-Jouw antwoord hier...
 
 Als van van lucht uitgaan en het systeem inderdaad adiabatisch is komen we op de factor n omdat p*V**n=constant ==> p=constante*V**-n en n is cp/cv=1,004/0.717=1.40.
 Dus in dit geval is -n -1.40
@@ -430,16 +429,9 @@ Wat is de eis voor een ideaal gas waar onze simulatie niet aan voldoet? Wat zou 
 ```
 
 ```{solution} ex-arbeid-07
-Jouw antwoord hier...
-
-### YOUR CODE HERE ###
+De interne energie is niet afhankelijk van ALLEEN de tempratuur, omdat de deeltjes ook snelheid krijgen van de bewegende wanden. Een oplossing zou zijn om alleen de tempratuur te veranderen, in plaats het volume en daardoor indirect de temperatuur
 ```
 
-```python
-# Ruimte voorverificatie als je dat wilt
-
-### YOUR CODE HERE ###
-```
 
 ## Eerste hoofdwet
 Een goede controle voor de validiteit van onze simulatie is te onderzoeken of deze voldoet aan de eerste hoofdwet van de thermodynamica. 
@@ -477,13 +469,45 @@ def left_right_collision(particle: ParticleClass):
     global box_length, v_piston, impulse_outward, work
     if particle.r[0] > box_length/2 - particle.R:
         # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de rechter wand uit opgave 'wandbotsing'
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] = (-1*particle.v[0])+2*v_piston
         # voeg nu ook de arbeid toe
-        ### YOUR CODE HERE ###
+        work -= v_piston * impulse_outward
     elif particle.r[0] - particle.R < -box_length / 2:
         # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de linker wand uit opgave 'wandbotsing'
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] = (-1*particle.v[0])-2*v_piston
         # voeg nu ook de arbeid toe
-        ### YOUR CODE HERE ###
+        work -= v_piston * impulse_outward
 
+
+```
+
+```python
+
+num_steps = round(1/2 * BOX_SIZE_0 / (2 * -V_PISTON_0 * DT))
+particles = []
+volumes = np.zeros(num_steps, dtype=float)
+works = np.zeros(num_steps, dtype=float)
+
+pressure = 0.0
+box_length = BOX_SIZE_0         # zetten zuiger terug
+v_piston = V_PISTON_0
+create_particles(particles)     # resetten deeltjes 
+
+for i in range(num_steps):
+    take_time_step(particles)
+    volumes[i] = box_length * box_height
+    works[i] = work
+
+    
+# PLOT GRAFIEK
+plt.figure()
+plt.gca().invert_xaxis()
+plt.plot(volumes,works,"r-",label="druk")
+plt.show
 ```
 
 ## Reversibiliteit
@@ -550,8 +574,4 @@ In bovenstaande simulatie hebben de twee zuigers een tegengestelde beweging. Maa
 - Meet de temperatuur van het gas als functie van de verplaatsing van de zuigers. Beweeg de zuigers minimaal over de halve lengte van het volume. 
 - Varieer de snelheid van de zuigers en de starttemperatuur van het gas en onderzoek de resultaten.
 - Verklaar het gedrag. Doe dit zowel op een microscopisch niveau (met stuiterende balletjes met een impuls en een energie) als op een macroscopisch niveau (met druk, volume en temperatuur)
-```
-
-```python
-
 ```
