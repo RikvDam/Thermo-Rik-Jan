@@ -505,8 +505,10 @@ for i in range(num_steps):
     
 # PLOT GRAFIEK
 plt.figure()
-plt.gca().invert_xaxis()
-plt.plot(volumes,works,"r-",label="druk")
+plt.xlabel("tempratuur")
+plt.ylabel("arbeid")
+#plt.gca().invert_xaxis()
+plt.plot(temperatures,works,"r-",label="druk")
 plt.show
 ```
 
@@ -522,19 +524,39 @@ Vul de code aan en voor de volledige simulatie uit. Gebruik een verschillende kl
 ```
 
 ```python
+num_steps = 1000
 particles = []
-pressure = 0.0
+volumes = np.zeros(num_steps, dtype=float)
+works = np.zeros(num_steps, dtype=float)
+temperatures = np.zeros(num_steps, dtype=float)
+volumes2 = np.zeros(num_steps, dtype=float)
+works2 = np.zeros(num_steps, dtype=float)
+temperatures2 = np.zeros(num_steps, dtype=float)
 work = 0.0
+pressure = 0.0
 box_length = BOX_SIZE_0         # zetten zuiger terug
 v_piston = V_PISTON_0
 create_particles(particles)     # resetten deeltjes 
 
-# geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt verkleind.
-### YOUR CODE HERE ###
+for i in range(num_steps):
+    take_time_step(particles)
+    volumes[i] = box_length * box_height
+    works[i] = work
+    temperatures[i] = temperature(particles)
 v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
-# geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt vergroot tot de beginpositie.
-# Plot vervolgens de twee grafieken samen in een assenstelsel en geef ze een verschillende kleur.
-### YOUR CODE HERE ###
+for i in range(num_steps):
+    take_time_step(particles)
+    volumes2[i] = box_length * box_height
+    works2[i] = work
+    temperatures2[i] = temperature(particles)
+# PLOT GRAFIEK
+plt.figure()
+plt.xlabel("tempratuur")
+plt.ylabel("arbeid")
+#plt.gca().invert_xaxis()
+plt.plot(temperatures,works,"r-",label="druk")
+plt.plot(temperatures2,works2,"b-",label="druk")
+plt.show
 ```
 
 ```{exercise} Afhankelijk van snelheid
@@ -545,14 +567,39 @@ Pas het aantal tijdstappen aan tot 400, zodat de zuiger in één 'slag' dezelfde
 ```
 
 ```python
+num_steps = 400
 particles = []
-pressure = 0.0
+volumes = np.zeros(num_steps, dtype=float)
+works = np.zeros(num_steps, dtype=float)
+temperatures = np.zeros(num_steps, dtype=float)
+volumes2 = np.zeros(num_steps, dtype=float)
+works2 = np.zeros(num_steps, dtype=float)
+temperatures2 = np.zeros(num_steps, dtype=float)
 work = 0.0
+pressure = 0.0
 box_length = BOX_SIZE_0         # zetten zuiger terug
-v_piston = 5 * V_PISTON_0
-create_particles(particles)     # resetten deeltjes
+v_piston = V_PISTON_0
+create_particles(particles)     # resetten deeltjes 
 
-### YOUR CODE HERE ###
+for i in range(num_steps):
+    take_time_step(particles)
+    volumes[i] = box_length * box_height
+    works[i] = work
+    temperatures[i] = temperature(particles)
+v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
+for i in range(num_steps):
+    take_time_step(particles)
+    volumes2[i] = box_length * box_height
+    works2[i] = work
+    temperatures2[i] = temperature(particles)
+# PLOT GRAFIEK
+plt.figure()
+plt.xlabel("tempratuur(K)")
+plt.ylabel("arbeid(J)")
+#plt.gca().invert_xaxis()
+plt.plot(temperatures,works,"r-",label="druk")
+plt.plot(temperatures2,works2,"b-",label="druk")
+plt.show
 ```
 
 In deze laatste simulatie zie je (bij een correcte code) dat nog altijd netjes wordt voldaan aan de eerste hoofdwet. Ondanks dat, zie je dat het systeem niet terugkeert naar de begintoestand. In het boek wordt dit omschreven in het deel over 'quasi-equilibrium': Processen moeten voldoende traag plaatsvinden zodat er zich een evenwicht kan vormen binnen het gas. Als processen te snel plaatsvinden is er geen sprake van equilibrium en kun je de macroscopische thermodynamische formules niet langer gebruiken. 
@@ -574,4 +621,8 @@ In bovenstaande simulatie hebben de twee zuigers een tegengestelde beweging. Maa
 - Meet de temperatuur van het gas als functie van de verplaatsing van de zuigers. Beweeg de zuigers minimaal over de halve lengte van het volume. 
 - Varieer de snelheid van de zuigers en de starttemperatuur van het gas en onderzoek de resultaten.
 - Verklaar het gedrag. Doe dit zowel op een microscopisch niveau (met stuiterende balletjes met een impuls en een energie) als op een macroscopisch niveau (met druk, volume en temperatuur)
+```
+
+```python
+
 ```
